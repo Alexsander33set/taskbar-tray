@@ -1,0 +1,16 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.taskbar-tray" path="/org/gnome/shell/extensions/taskbar-tray/">
+    <key name="order" type="as">
+      <default>[]</default>
+      <summary>Order of applications in the tray</summary>
+    </key>
+    <key name="catalog" type="a{ss}">
+      <default>{}</default>
+      <summary>Current panel items available for placement</summary>
+    </key>
+    <key name="placement" type="a{sb}">
+      <default>{}</default>
+      <summary>Whether each selected item belongs inside the tray</summary>
+    </key>
+  </schema>
+</schemalist>

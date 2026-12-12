@@ -1,0 +1,11 @@
+{
+  "uuid": "taskbar-tray@sander.local",
+  "name": "Taskbar Tray",
+  "description": "Group application indicators in a collapsible tray on the Zorin taskbar.",
+  "shell-version": [
+    "46"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.taskbar-tray",
+  "version": 4,
+  "gettext-domain": "taskbar-tray"
+}

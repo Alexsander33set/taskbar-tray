@@ -1,0 +1,5 @@
+.taskbar-tray-grid { padding: 4px; }
+.taskbar-tray-cell { margin: 2px; padding: 0 4px; min-width: 32px; min-height: 36px; border-radius: 6px; }
+.taskbar-tray-cell:hover { background-color: rgba(128,128,128,0.22); }
+.taskbar-tray-cell:drop { background-color: rgba(128,128,128,0.48); }
+.taskbar-tray-cell .system-status-icon { icon-size: 16px; }

@@ -1,0 +1,24 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Taskbar Tray 4\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: extension.js
+msgid "Application indicator"
+msgstr "Application indicator"
+
+#: extension.js
+msgid "Show hidden icons"
+msgstr "Show hidden icons"
+
+#: prefs.js
+msgid "Tray items"
+msgstr "Tray items"
+
+#: prefs.js
+msgid "Choose which items appear inside the tray."
+msgstr "Choose which items appear inside the tray."
