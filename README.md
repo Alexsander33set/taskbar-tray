@@ -1,42 +1,50 @@
 # Taskbar Tray
 
-Bandeja recolhível para a Zorin Taskbar no GNOME Shell 46 em Wayland. Clique na seta para abrir ou fechar. Um clique fora fecha a bandeja, inclusive sobre uma janela de aplicativo. Passe o ponteiro sobre a seta por um segundo para ver a dica.
+Keep the indicators you use most on the Zorin taskbar and tuck the rest behind a single arrow. Open the tray to reach each app's usual controls, and drag indicators into the order you want.
 
-Dentro da grade, cada ícone mantém as ações do aplicativo. Arraste um ícone sobre outro para mudar sua posição. A grade acomoda indicadores com texto, como porcentagens. A ordem é salva por aplicativo.
+[Download the latest release](https://github.com/Alexsander33set/taskbar-tray/releases/latest) · [Report an issue](https://github.com/Alexsander33set/taskbar-tray/issues) · [Leia em português](README.pt-BR.md)
 
-## Escolher o que fica na barra
+![Open Taskbar Tray showing two rows of indicators above the Zorin taskbar](docs/tray-open.png)
 
-Clique com o botão direito na seta da bandeja ou abra **Extensões → Taskbar Tray → Preferências**. Ligue a opção de um item para recolhê-lo na bandeja. Desligue para devolvê-lo à barra. As preferências continuam acessíveis quando todos os itens estão na barra e a seta desaparece.
+## Install
 
-Por padrão, a bandeja recolhe os ícones fornecidos pelo Zorin AppIndicator. Os demais controles da Right Box ficam na barra. Quando presentes, Click Current, indicadores de dispositivo do Zorin Connect, relógio e menu do sistema também podem ser selecionados. As escolhas são salvas por item. A lista acompanha os indicadores disponíveis na sessão.
+Taskbar Tray is designed and tested for **GNOME Shell 46 on Wayland** with **Zorin Taskbar** and **Zorin AppIndicator**. Keep both Zorin extensions enabled.
 
-## Instalação local
+1. Download `taskbar-tray@sander.local.shell-extension.zip` from the [latest release](https://github.com/Alexsander33set/taskbar-tray/releases/latest).
+2. From the download folder, run:
 
-Para gerar o pacote, instale as ferramentas GNU gettext (comando `msgfmt`). Na pasta do projeto, execute:
+   ```sh
+   gnome-extensions install --force taskbar-tray@sander.local.shell-extension.zip
+   ```
+
+3. Sign out and back in, then enable **Taskbar Tray** in the **Extensions** app.
+
+## Use the tray
+
+- Click the arrow to open the tray. Click it again or click outside the tray to close it.
+- Use the icons as you would on the taskbar. Indicators keep their original app actions and can display text such as percentages.
+- Drag an indicator onto another one to reorder it. The order is saved across sessions.
+- Right-click the arrow or open **Extensions → Taskbar Tray → Preferences** to choose which indicators go in the tray. Turn an item on to move it into the tray, or off to keep it on the taskbar.
+
+App indicators supplied by Zorin AppIndicator go into the tray by default. Other panel items stay on the taskbar until you move them in Preferences. The choices reflect what's available in your session, including the clock, system menu and Zorin Connect device indicators when present. If you empty the tray, its arrow disappears and Preferences stays available in the Extensions app.
+
+The interface follows your session language and is available in English and Portuguese. Indicator names, placement and order are stored locally.
+
+## Build and test
+
+Install GNU gettext (`msgfmt`), then run these commands from the repository root:
 
 ```sh
 gnome-extensions pack --extra-source=LICENSE --podir=po --force .
 gnome-extensions install --force taskbar-tray@sander.local.shell-extension.zip
 ```
 
-Após instalar ou atualizar, encerre e abra a sessão do Zorin. Na primeira instalação, ative **Taskbar Tray** no aplicativo Extensões. Mantenha **Zorin AppIndicator** ativo para os indicadores de aplicativos. Desativar **Taskbar Tray** devolve os itens ao painel.
+Sign out and back in after installing or updating. Disabling Taskbar Tray returns the indicators to the panel.
 
-## Idioma
+Run `bash tests/wayland.sh` on GNOME Shell 46 with both Zorin extensions, GNU gettext, Python with GTK 3 bindings, and `libayatana-appindicator3`. The test runs in an isolated Wayland session with a virtual mouse. It covers clicks, double-clicks, drag reordering, outside-click dismissal, indicator menus and app restarts. Touch and touchpad behavior still need validation.
 
-A extensão segue as preferências de idioma da sessão usando gettext. Os textos de origem estão em inglês. O catálogo em `po/pt.po` fornece as traduções em português, inclusive para pt_BR.
+## Support
 
-## Teste de integração
+Include your GNOME Shell and Taskbar Tray versions, the affected indicator and steps to reproduce in your [issue report](https://github.com/Alexsander33set/taskbar-tray/issues/new). Crop any personal notifications or clipboard contents out of screenshots.
 
-Execute `bash tests/wayland.sh` em um ambiente com GNOME Shell 46, Zorin Taskbar e GTK 3 para Python. O teste abre uma sessão Wayland isolada, move um ponteiro virtual e verifica a entrega de cliques sobre uma janela GTK.
-
-## Suporte e segurança
-
-O alvo validado é o GNOME Shell 46 em Wayland com Zorin Taskbar e Zorin AppIndicator. A suíte local requer as duas extensões do Zorin, GNU gettext, Python com GTK 3 e libayatana-appindicator3. O teste usa um mouse virtual e uma janela Wayland. Há cobertura para clique simples, sequência de duplo clique, arraste interno, fechamento fora da grade, menus e reinício de aplicativos. Touch e touchpad ainda não foram validados.
-
-As preferências guardam localmente os nomes e identificadores dos indicadores, sua posição e sua ordem. A extensão usa o menu original de cada indicador e não lê o histórico do Clipboard Indicator. O pacote de distribuição contém apenas o código da extensão, estilos, metadados, esquema de configurações, traduções compiladas e licença.
-
-Para relatar uma falha, informe as versões do GNOME Shell e da extensão, o indicador afetado e os passos para reproduzir. Recorte capturas de tela que possam conter histórico de área de transferência ou notificações pessoais.
-
-## Licença
-
-GPL-2.0-or-later. Consulte [LICENSE](LICENSE).
+[GPL-2.0-or-later](LICENSE)
