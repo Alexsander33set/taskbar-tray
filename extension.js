@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -40,7 +41,7 @@ export default class TaskbarTray extends Extension {
         this.settings = this.getSettings();
         this.order = this.settings.get_strv('order');
         this.previousCatalog = this.settings.get_value('catalog').deepUnpack();
-        this.waitingForId = new WeakSet();
+        this.providers = new Map();
         this.items = new Map();
         this.panelSlots = new Map();
         this.menuActors = new WeakSet();
@@ -159,12 +160,10 @@ export default class TaskbarTray extends Extension {
                 let item = this.items.get(icon);
                 if (!item) {
                     // The provider inserts the panel actor before its asynchronous SNI properties arrive.
-                    if (app && icon._indicator && !icon._indicator.id) {
-                        if (!this.waitingForId.has(icon)) {
-                            this.waitingForId.add(icon);
-                            icon._indicator.connectObject('ready', () => this.queueSync(), this.popup);
-                        }
-                        continue;
+                    if (app && icon._indicator) {
+                        this.watchProvider(icon._indicator);
+                        if (!icon._indicator.id)
+                            continue;
                     }
                     const pathId = app && role.match(/\/NotificationItem\/([^/]+)$/)?.[1];
                     const id = app ? icon._indicator?.id || icon.icon?.wm_class || pathId || role
@@ -190,9 +189,6 @@ export default class TaskbarTray extends Extension {
                         this.queueSync();
                     });
                     icon.connectObject('notify::accessible-name', () => this.queueSync(), this.popup);
-                    if (app)
-                        icon._indicator?.connectObject('ready', () => this.queueSync(),
-                            'name-owner-changed', () => this.queueSync(), this.popup);
                     item.visible = icon.connect('notify::visible', () => this.queueSync());
                     if (container !== icon)
                         item.containerVisible = container.connect('notify::visible', () => this.queueSync());
@@ -277,6 +273,18 @@ export default class TaskbarTray extends Extension {
         }
     }
 
+    watchProvider(provider) {
+        if (this.providers.has(provider))
+            return;
+        // AppIndicator removes its own signal handlers immediately after emitting destroy.
+        const ids = [
+            provider.connect('ready', () => this.queueSync()),
+            provider.connect('name-owner-changed', () => this.queueSync()),
+            provider.connect('destroy', () => this.providers.delete(provider)),
+        ];
+        this.providers.set(provider, ids);
+    }
+
     migrateIdentity(item, placement) {
         const prefix = 'app:appindicator-';
         const name = displayName(item);
@@ -333,13 +341,10 @@ export default class TaskbarTray extends Extension {
     }
 
     layout() {
-        const rank = key => {
-            const index = this.order.indexOf(key);
-            return index < 0 ? Infinity : index;
-        };
+        const ranks = new Map(this.order.map((key, index) => [key, index]));
         const visible = [...this.items.values()].filter(item => item.cell && item.icon.visible && item.container.visible &&
             (!item.app || item.icon._indicator?.hasNameOwner !== false))
-            .sort((a, b) => rank(a.key) - rank(b.key));
+            .sort((a, b) => (ranks.get(a.key) ?? Infinity) - (ranks.get(b.key) ?? Infinity));
         if (visible.length !== this.visible.length || visible.some((item, i) => item !== this.visible[i]) ||
             visible.some(item => item.cell.get_parent() !== this.grid)) {
             this.grid.remove_all_children();
@@ -389,6 +394,8 @@ export default class TaskbarTray extends Extension {
         if (![Clutter.EventType.BUTTON_PRESS, Clutter.EventType.BUTTON_RELEASE,
             Clutter.EventType.MOTION].includes(type))
             return Clutter.EVENT_PROPAGATE;
+        if (type === Clutter.EventType.MOTION && !this.gesture)
+            return Clutter.EVENT_PROPAGATE;
         const [x, y] = event.get_coords();
         const actor = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y);
         if (type === Clutter.EventType.BUTTON_PRESS && event.get_button() === Clutter.BUTTON_SECONDARY &&
@@ -418,7 +425,7 @@ export default class TaskbarTray extends Extension {
                 gesture.dragging = true;
                 gesture.item.cell.opacity = 145;
             }
-            if (gesture.dragging) {
+            if (gesture.dragging && gesture.target !== hit) {
                 gesture.target?.cell.remove_style_pseudo_class('drop');
                 gesture.target = hit;
                 hit?.cell.add_style_pseudo_class('drop');
@@ -457,6 +464,11 @@ export default class TaskbarTray extends Extension {
     }
 
     disable() {
+        for (const [provider, ids] of this.providers) {
+            for (const id of ids)
+                provider.disconnect(id);
+        }
+        this.providers.clear();
         for (const [object, signal] of this.signals)
             object.disconnect(signal);
         if (this.idle)

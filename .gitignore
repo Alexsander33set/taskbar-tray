@@ -1,0 +1,3 @@
+*.shell-extension.zip
+__pycache__/
+schemas/gschemas.compiled

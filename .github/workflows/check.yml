@@ -1,0 +1,19 @@
+name: Check extension package
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-shell gettext
+      - run: |
+          node --input-type=module --check < extension.js
+          node --input-type=module --check < prefs.js
+          glib-compile-schemas --strict --dry-run schemas
+          gnome-extensions pack --extra-source=LICENSE --podir=po --out-dir="$RUNNER_TEMP" .
+          python3 tests/package.py "$RUNNER_TEMP/taskbar-tray@sander.local.shell-extension.zip"

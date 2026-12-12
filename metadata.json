@@ -1,11 +1,12 @@
 {
   "uuid": "taskbar-tray@sander.local",
   "name": "Taskbar Tray",
-  "description": "Group application indicators in a collapsible tray on the Zorin taskbar.",
+  "description": "Group app indicators in a collapsible, reorderable tray. Designed and tested for Zorin Taskbar and Zorin AppIndicator on GNOME Shell 46.",
   "shell-version": [
     "46"
   ],
   "settings-schema": "org.gnome.shell.extensions.taskbar-tray",
-  "version": 4,
-  "gettext-domain": "taskbar-tray"
+  "version": 5,
+  "gettext-domain": "taskbar-tray",
+  "url": "https://github.com/Alexsander33set/taskbar-tray"
 }
